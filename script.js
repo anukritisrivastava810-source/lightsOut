@@ -400,21 +400,26 @@ function startRound() {
 }
 
 // ============================
-// LIGHT SEQUENCE (FIXED)
+// LIGHT SEQUENCE (RANDOMIZED)
 // ============================
 
 function startLightSequence(greenDuration) {
     gameState.canTap = true;
     
-    // FIXED SEQUENCE: Red -> Orange -> Yellow -> Green
-    const sequence = [
-        { light: redLight, delay: 1000 },
-        { light: orangeLight, delay: 2000 },
-        { light: yellowLight, delay: 3000 },
-        { light: greenLight, delay: 4000 }
-    ];
+    // Generate random delays between each light (500ms – 2000ms per gap)
+    const lights = [redLight, orangeLight, yellowLight, greenLight];
+    const delays = [];
+    let cumulativeDelay = 0;
     
-    sequence.forEach(({ light, delay }) => {
+    for (let i = 0; i < lights.length; i++) {
+        // First light appears after a random initial wait,
+        // each subsequent light has a random gap from the previous one
+        const gap = Math.floor(Math.random() * 1500) + 500; // 500ms to 2000ms
+        cumulativeDelay += gap;
+        delays.push(cumulativeDelay);
+    }
+    
+    lights.forEach((light, index) => {
         setTimeout(() => {
             if (!gameState.hasResponded) {
                 // Deactivate all previous lights
@@ -427,7 +432,6 @@ function startLightSequence(greenDuration) {
                 if (light.classList.contains("green")) {
                     playSound(greenSound);
                 }
-
 
                 
                 // If it's the green light, start timing
@@ -443,7 +447,7 @@ function startLightSequence(greenDuration) {
                     }, greenDuration);
                 }
             }
-        }, delay);
+        }, delays[index]);
     });
 }
 
